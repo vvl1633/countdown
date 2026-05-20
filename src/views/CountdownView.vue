@@ -38,20 +38,12 @@ function formatRemaining(targetTime: number): string {
   return parts.join("");
 }
 
-function formatTargetTime(targetTime: number): string {
-  const d = new Date(targetTime);
-  return d.toLocaleString("zh-CN", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  });
+function remainingType(targetTime: number): "info" | "danger" | undefined {
+  const diff = targetTime - now.value;
+  if (diff <= 0) return "info";
+  if (diff < 60000) return "danger";
+  return undefined;
 }
-
-const isExpired = (targetTime: number) => targetTime - now.value <= 0;
 
 const canAdd = computed(() => {
   if (name.value.trim() === "" || !timeValue.value) return false;
@@ -190,14 +182,9 @@ async function handleCopy(text: string) {
         </el-table-column>
         <el-table-column label="剩余时间">
           <template #default="{ row }">
-            <el-text :type="isExpired(row.targetTime) ? 'info' : undefined">
+            <el-text :type="remainingType(row.targetTime)">
               {{ formatRemaining(row.targetTime) }}
             </el-text>
-          </template>
-        </el-table-column>
-        <el-table-column label="目标时间" min-width="130">
-          <template #default="{ row }">
-            <el-text>{{ formatTargetTime(row.targetTime) }}</el-text>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="80" fixed="right">
